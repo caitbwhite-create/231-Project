@@ -1,0 +1,76 @@
+import tkinter as tk
+from tkinter import messagebox
+import turtle as trtl
+from PIL import ImageGrab
+import colorsys
+
+# --- Configuration ---
+BLOCK_SIZE = 30  
+TRTL_START_LOC = 220
+message = "computer" 
+
+# Convert message to bits
+bits_as_ints = []
+for cha in message:
+    binary_str = '{0:08b}'.format(ord(cha))
+    for bit in binary_str:
+        bits_as_ints.append(bit)
+
+screen = trtl.getscreen()
+screen.setup(1000, 1000)
+trtl.colormode(255)
+trtl.hideturtle()
+
+painter = trtl.Turtle()
+painter.hideturtle()
+painter.penup()
+painter.speed(0)
+painter.goto(-TRTL_START_LOC, TRTL_START_LOC)
+
+# 1. Start Marker (Dark Red Square)
+painter.shape("square")
+painter.color(180, 0, 0) 
+painter.shapesize(BLOCK_SIZE / 20)
+painter.stamp()
+
+# 2. Draw Bits
+for index, bit in enumerate(bits_as_ints):
+    # Move to new row every 8 bits (1 character)
+    if index % 8 == 0:
+        painter.goto(-TRTL_START_LOC + BLOCK_SIZE, painter.ycor() - BLOCK_SIZE)
+    else:
+        painter.forward(BLOCK_SIZE)
+    
+    # Dark Jewel-Tone Rainbow
+    hue = (index / len(bits_as_ints))
+    rgb = colorsys.hsv_to_rgb(hue, 1.0, 0.7) 
+    color = (int(rgb[0]*255), int(rgb[1]*255), int(rgb[2]*255))
+    
+    painter.color(color)
+    painter.shape("circle")
+
+    if bit == '1':
+        painter.shapesize(1.2) # Large Circle
+    else:
+        painter.shapesize(0.3) # Tiny Circle
+    painter.stamp()
+
+painter.hideturtle()
+
+def capture_image():
+    root = tk.Tk()
+    root.withdraw()
+    messagebox.showinfo("Encoder", "Encoding Complete.\nEnsure window is visible, then click OK.")
+    root.destroy()
+
+    canvas = trtl.getcanvas()
+    win = canvas.winfo_toplevel()
+    x, y = win.winfo_rootx(), win.winfo_rooty()
+    w, h = win.winfo_width(), win.winfo_height()
+    
+    ImageGrab.grab(bbox=(x, y, x+w, y+h)).save("output.png")
+    print("Saved output.png")
+    trtl.bye()
+
+capture_image()
+trtl.mainloop()
